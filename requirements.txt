@@ -1,13 +1,21 @@
+# Python 3.10 / 3.11 (Dockerfile del profesor: python:3.10-slim)
+# timeseries-cv 0.1.5 declara numpy<2.0; TensorFlow 2.16-2.17 es compatible con numpy 1.26.
+numpy>=1.26,<2.0
+pandas>=2.0
+scipy
+scikit-learn>=1.3
+tensorflow>=2.16,<2.18
+keras>=3.2,<3.6           # Keras 3 (formato .keras); el que trae TF 2.16-2.17
+timeseries-cv==0.1.5      # se importa como `tsxv` (pip install tsxv NO existe)
+statsmodels>=0.14         # test BDS (statsmodels.tsa.stattools.bds) + ADF/KPSS/Ljung-Box del EDA
+arch                      # ARCH-LM / volatilidad (EDA); NO trae bds
+matplotlib
+seaborn
+PyWavelets                # descomposición wavelet del EDA
+joblib
 fastapi>=0.95.0
 uvicorn
-scikit-learn
-pandas
-numpy
-joblib
-matplotlib
-arch
-tensorflow
-statsmodels
-scipy
-PyWavelets
-seaborn
+pydantic>=2
+httpx                     # TestClient de FastAPI
+pytest
+flake8

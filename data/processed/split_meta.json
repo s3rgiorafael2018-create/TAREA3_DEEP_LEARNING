@@ -1,0 +1,14 @@
+{
+  "holdout_frac": 0.1,
+  "n_total": 2922,
+  "n_cv": 2630,
+  "n_holdout": 292,
+  "cv_start": "2018-01-01",
+  "cv_end": "2025-03-14",
+  "holdout_start": "2025-03-15",
+  "holdout_end": "2025-12-31",
+  "cv_close_min": 3211.72,
+  "cv_close_max": 106143.82,
+  "holdout_close_min": 76322.42,
+  "holdout_close_max": 124658.54
+}
