@@ -53,17 +53,32 @@ except ImportError:  # permite importar el módulo sin TF (tests de split)
 class BrentEarlyStopping(_Callback):
     """Paciencia + tolerancia + restauración de mejores pesos (equivalente al bucle de brent)."""
 
-    def __init__(self, patience: int = 20, tolerance: float = 1e-5, monitor: str = "val_loss"):
+    def __init__(self, patience: int = 20, tolerance: float = 1e-5, monitor: str = "val_loss",
+                 X_monitor: np.ndarray | None = None, y_monitor: np.ndarray | None = None):
         super().__init__()
         self.patience, self.tolerance, self.monitor = patience, tolerance, monitor
+        # Respaldo: algunas versiones de Keras 3 (p. ej. 3.5 con steps_per_execution > 1) dejan `logs`
+        # vacío; entonces la pérdida de monitoreo (MSE) se calcula aquí mismo sobre (X_monitor, y_monitor).
+        self.X_monitor = None if X_monitor is None else np.asarray(X_monitor, dtype="float32")
+        self.y_monitor = None if y_monitor is None else np.asarray(y_monitor, dtype="float32")
+        self.curve: list[float] = []  # RMSE de monitoreo por época (inferencia)
 
     def on_train_begin(self, logs=None):
         self.best, self.best_epoch, self.wait = np.inf, 0, 0
         self.best_weights, self.converged, self.epochs_run = None, False, 0
 
+    def _monitor_value(self, logs) -> float:
+        if logs and self.monitor in logs:
+            return float(logs[self.monitor])
+        if self.X_monitor is None:
+            raise KeyError(f"'{self.monitor}' no está en los logs de Keras y no se pasó X_monitor/y_monitor.")
+        p = np.asarray(self.model(self.X_monitor, training=False))
+        return float(np.mean((self.y_monitor - p) ** 2))
+
     def on_epoch_end(self, epoch, logs=None):
         self.epochs_run = epoch + 1
-        current = float(logs[self.monitor])
+        current = self._monitor_value(logs)
+        self.curve.append(float(np.sqrt(current)))
         if self.best - current > self.tolerance:
             self.best, self.best_epoch, self.wait = current, epoch + 1, 0
             self.best_weights = self.model.get_weights()

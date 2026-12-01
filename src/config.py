@@ -47,7 +47,9 @@ class Config:
     tolerance: float = 1e-5      # mejora mínima de la pérdida de monitoreo para resetear la paciencia
     es_val_frac: float = 0.2     # fracción final (cronológica) del train usada para monitorear
     refit_full: bool = True      # tras el ES, reentrenar con TODO el train durante best_epoch épocas (CV y final)
-    steps_per_execution: int = 32  # agrupa lotes por llamada al grafo: ~35 % más rápido, mismo resultado
+    # 1 = seguro en todas las versiones. Con Keras 3.5 (TF 2.17), >1 deja los logs vacíos, no acelera
+    # y cambia levemente el resultado; con Keras >= 3.10 acelera ~35 %.
+    steps_per_execution: int = 1
     seed: int = 42
 
     # Baseline sklearn

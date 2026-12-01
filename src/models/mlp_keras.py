@@ -84,8 +84,9 @@ def train_mlp(
     tf.keras.backend.clear_session()
     set_seed(seed)
     model = build_mlp(arquitectura, dropout_mask, X_fit.shape[1], y_fit.shape[1], dropout_rate, steps_per_execution)
-    es = BrentEarlyStopping(patience=patience, tolerance=tolerance)
-    callbacks = [es]
+    es = BrentEarlyStopping(patience=patience, tolerance=tolerance, X_monitor=X_es, y_monitor=y_es)
+    tr = ValCurve(X_fit, y_fit)  # RMSE de train en inferencia por época (no depende de los logs de Keras)
+    callbacks = [es, tr]
     vc = None
     if X_val is not None and len(X_val):
         vc = ValCurve(X_val, y_val)
@@ -94,9 +95,12 @@ def train_mlp(
         X_fit, y_fit, validation_data=(X_es, y_es), epochs=max_epochs, batch_size=batch_size,
         shuffle=False, verbose=0, callbacks=callbacks,
     )
+    keras_train = hist.history.get("root_mean_squared_error")
     info = {
-        "train_curve": [float(v) for v in hist.history["root_mean_squared_error"]],
-        "es_curve": [float(v) for v in hist.history["val_root_mean_squared_error"]],
+        # Keras lo calcula con Dropout activo; si la versión no lo reporta se usa el de inferencia
+        "train_curve": [float(v) for v in keras_train] if keras_train else tr.curve,
+        "train_curve_inference": tr.curve,
+        "es_curve": es.curve,
         "val_curve": vc.curve if vc else [],
         "best_epoch": int(es.best_epoch),
         "epochs_run": int(es.epochs_run),
@@ -128,7 +132,7 @@ def train_mlp_fixed_epochs(
     set_seed(seed)
     model = build_mlp(arquitectura, dropout_mask, X.shape[1], y.shape[1], dropout_rate, steps_per_execution)
     hist = model.fit(X, y, epochs=max(int(epochs), 1), batch_size=batch_size, shuffle=False, verbose=0)
-    return model, {"refit_train_curve": [float(v) for v in hist.history["root_mean_squared_error"]],
+    return model, {"refit_train_curve": [float(v) for v in hist.history.get("root_mean_squared_error", [])],
                    "refit_epochs": max(int(epochs), 1)}
 
 

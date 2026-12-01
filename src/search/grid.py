@@ -120,7 +120,7 @@ def _train_candidates(candidates, arrays: dict, L: int, H: int, cfg: Config, csv
             "train_time_sec": round(time.time() - t0, 2), "signature": sig,
         }
         append_row_csv(row, csv_path)
-        curves[_key(arch, mask)] = {k: info[k] for k in ("train_curve", "es_curve", "val_curve")}
+        curves[_key(arch, mask)] = {k: info[k] for k in ("train_curve", "train_curve_inference", "es_curve", "val_curve")}
         _write_json_atomic(curves_path, curves)
         log.info(f"{tag}{arch} {mask} val={best_val:.4f} gap_ratio={row['gap_ratio']:.3f} "
                  f"epochs={info['epochs_run']} conv={info['converged']} t={row['train_time_sec']}s")
