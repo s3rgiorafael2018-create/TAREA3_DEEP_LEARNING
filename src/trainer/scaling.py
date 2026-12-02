@@ -9,7 +9,7 @@ Con early stopping, el train del fold se divide en ``fit`` (80 %) y ``es`` (20 %
 monitoreo). Los scalers se ajustan solo con ``fit`` (como brent) y transforman todo lo demás.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 from sklearn.preprocessing import StandardScaler
@@ -42,10 +42,18 @@ class ScaledFold:
     scaler_y: StandardScaler
     n_es: int = 0
     n_es_purged: int = 0
+    window_norm: str = "none"
+    refs: dict = field(default_factory=dict)
 
-    def inverse_y(self, y_scaled: np.ndarray) -> np.ndarray:
-        """Vuelve a USD."""
-        return self.scaler_y.inverse_transform(y_scaled)
+    def inverse_y(self, y_scaled: np.ndarray, part: str | None = None) -> np.ndarray:
+        """Vuelve a USD. Con ``window_norm="returns"`` hay que indicar la parte
+        (``"tr"``, ``"fit"``, ``"es"``, ``"val"`` o ``"hold"``) para recuperar el último precio de cada ventana."""
+        u = self.scaler_y.inverse_transform(y_scaled)
+        if self.window_norm == "none":
+            return u
+        if self.refs.get(part) is None:
+            raise ValueError(f"inverse_y necesita part en {sorted(self.refs)} cuando window_norm='{self.window_norm}'.")
+        return (u + 1.0) * self.refs[part]
 
 
 def scale_fold(
@@ -57,6 +65,7 @@ def scale_fold(
     X_hold_idx: np.ndarray | None = None,
     y_hold_idx: np.ndarray | None = None,
     es_frac: float | None = 0.2,
+    window_norm: str = "none",
 ) -> ScaledFold:
     """Parte el train para early stopping (si ``es_frac``), ajusta scalers con la parte de ajuste y transforma todo."""
     if es_frac:
@@ -64,17 +73,34 @@ def scale_fold(
         n_purged = len(X_tr_idx) - len(Xf_idx) - len(Xe_idx)
     else:
         Xf_idx, yf_idx, Xe_idx, ye_idx, n_purged = X_tr_idx, y_tr_idx, None, None, 0
-    sx = StandardScaler().fit(gather(values, Xf_idx))
-    sy = StandardScaler().fit(gather(values, yf_idx))
+    if window_norm not in ("none", "returns"):
+        raise ValueError(f"window_norm desconocido: {window_norm}")
+
+    def ref(X_idx):
+        """Último precio observado de cada ventana (columna), o None si no hay normalización."""
+        if window_norm == "none" or X_idx is None or len(X_idx) == 0:
+            return None
+        return gather(values, X_idx[:, -1])[:, None]
+
+    def raw(idx, X_idx):
+        r = ref(X_idx)
+        a = gather(values, idx)
+        return a if r is None else a / r - 1.0
+
+    sx = StandardScaler().fit(raw(Xf_idx, Xf_idx))
+    sy = StandardScaler().fit(raw(yf_idx, Xf_idx))
 
     def tx(idx):
-        return None if idx is None or len(idx) == 0 else sx.transform(gather(values, idx))
+        return None if idx is None or len(idx) == 0 else sx.transform(raw(idx, idx))
 
-    def ty(idx):
-        return None if idx is None or len(idx) == 0 else sy.transform(gather(values, idx))
+    def ty(idx, X_idx):
+        return None if idx is None or len(idx) == 0 else sy.transform(raw(idx, X_idx))
+
+    refs = {"tr": ref(X_tr_idx), "fit": ref(Xf_idx), "es": ref(Xe_idx), "val": ref(X_val_idx), "hold": ref(X_hold_idx)}
 
     return ScaledFold(
-        tx(X_tr_idx), ty(y_tr_idx), tx(Xf_idx), ty(yf_idx), tx(Xe_idx), ty(ye_idx),
-        tx(X_val_idx), ty(y_val_idx), tx(X_hold_idx), ty(y_hold_idx), sx, sy,
+        tx(X_tr_idx), ty(y_tr_idx, X_tr_idx), tx(Xf_idx), ty(yf_idx, Xf_idx), tx(Xe_idx), ty(ye_idx, Xe_idx),
+        tx(X_val_idx), ty(y_val_idx, X_val_idx), tx(X_hold_idx), ty(y_hold_idx, X_hold_idx), sx, sy,
         n_es=0 if Xe_idx is None else len(Xe_idx), n_es_purged=n_purged,
+        window_norm=window_norm, refs=refs,
     )

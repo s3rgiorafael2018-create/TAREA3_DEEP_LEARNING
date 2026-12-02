@@ -12,7 +12,7 @@ import json
 
 __all__ = ["run_signature", "TRAIN_KEYS", "SPLIT_KEYS"]
 
-TRAIN_KEYS = ("max_epochs", "batch_size", "patience", "tolerance", "es_val_frac", "dropout_rate", "seed", "refit_full")
+TRAIN_KEYS = ("max_epochs", "batch_size", "patience", "tolerance", "es_val_frac", "dropout_rate", "seed", "refit_full", "window_norm")
 SPLIT_KEYS = ("holdout_frac", "n_steps_jump", "n_blocks", "fc_warmup_frac")
 
 

@@ -1,0 +1,13 @@
+**/__pycache__
+**/*.pyc
+.ipynb_checkpoints
+notebooks/
+results/
+backups/
+logs/
+*.egg-info
+.git
+.github
+.env
+.venv
+venv*/

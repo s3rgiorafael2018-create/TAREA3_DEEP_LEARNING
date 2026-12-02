@@ -1,0 +1,20 @@
+{
+  "lag": 28,
+  "H": 21,
+  "arquitectura": "(64, 256, 256)",
+  "dropout_mask": "(False, False, False)",
+  "n_train": 2582,
+  "n_holdout": 272,
+  "MAPE": 4.929218111335136,
+  "MAE": 5023.997036370491,
+  "RMSE": 6395.338595943385,
+  "MSE": 45136674.80928442,
+  "BDS_pvalue_h1": 0.5117927199917265,
+  "best_epoch": 1,
+  "epochs_run": 16,
+  "converged": true,
+  "refit_full": true,
+  "refit_epochs": 1,
+  "window_norm": "returns",
+  "n_fit": 2582
+}

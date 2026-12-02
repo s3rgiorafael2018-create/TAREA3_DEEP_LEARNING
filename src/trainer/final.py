@@ -48,7 +48,8 @@ def train_final(
     X_idx, y_idx = make_windows_idx(n_cv, L, H, cfg.n_steps_jump)
     Xh, yh = holdout_windows_idx(n_cv, len(values) - n_cv, L, H)
     # Fase 1: early stopping con el 20 % final del tramo CV → solo decide best_epoch.
-    sf = scale_fold(values, X_idx, y_idx, X_hold_idx=Xh, y_hold_idx=yh, es_frac=cfg.es_val_frac)
+    sf = scale_fold(values, X_idx, y_idx, X_hold_idx=Xh, y_hold_idx=yh, es_frac=cfg.es_val_frac,
+                    window_norm=cfg.window_norm)
     model, info = train_mlp(
         arch, mask, sf.X_fit, sf.y_fit, sf.X_es, sf.y_es,
         max_epochs=cfg.max_epochs, batch_size=cfg.batch_size, patience=cfg.patience,
@@ -58,23 +59,24 @@ def train_final(
     # Fase 2: scalers y modelo nuevos con TODA la serie previa al hold-out, best_epoch épocas.
     # El hold-out no interviene en ninguna de las dos fases.
     if cfg.refit_full:
-        sf = scale_fold(values, X_idx, y_idx, X_hold_idx=Xh, y_hold_idx=yh, es_frac=None)
+        sf = scale_fold(values, X_idx, y_idx, X_hold_idx=Xh, y_hold_idx=yh, es_frac=None,
+                        window_norm=cfg.window_norm)
         model, refit = train_mlp_fixed_epochs(
             arch, mask, sf.X_tr, sf.y_tr, info["best_epoch"], batch_size=cfg.batch_size,
             dropout_rate=cfg.dropout_rate, seed=cfg.seed, steps_per_execution=cfg.steps_per_execution,
         )
         info.update(refit)
 
-    p_tr = sf.inverse_y(model.predict(sf.X_tr, verbose=0))
-    p_ho = sf.inverse_y(model.predict(sf.X_hold, verbose=0))
-    y_ho = sf.inverse_y(sf.y_hold)
+    p_tr = sf.inverse_y(model.predict(sf.X_tr, verbose=0), "tr")
+    p_ho = sf.inverse_y(model.predict(sf.X_hold, verbose=0), "hold")
+    y_ho = sf.inverse_y(sf.y_hold, "hold")
     st = per_step_metrics(y_ho, p_ho)
     metrics = {
         "lag": L, "H": H, "arquitectura": str(arch), "dropout_mask": str(mask), "n_train": len(X_idx), "n_holdout": len(Xh),
         **{m: float(st[m].mean()) for m in ("MAPE", "MAE", "RMSE", "MSE")},
         "BDS_pvalue_h1": bds_pvalue_h1(y_ho, p_ho),
         "best_epoch": info["best_epoch"], "epochs_run": info["epochs_run"], "converged": info["converged"],
-        "refit_full": cfg.refit_full, "refit_epochs": info.get("refit_epochs"),
+        "refit_full": cfg.refit_full, "refit_epochs": info.get("refit_epochs"), "window_norm": cfg.window_norm,
         "n_fit": len(sf.X_fit),  # ventanas con las que se ajustaron scalers y pesos finales
     }
     if save:

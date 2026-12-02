@@ -52,7 +52,7 @@ def _keras_two_phase(values, f, L, H, arch, mask, cfg, seed):
     """
     from src.models.mlp_keras import train_mlp, train_mlp_fixed_epochs
 
-    sf = scale_fold(values, f.X_tr, f.y_tr, f.X_val, f.y_val, es_frac=cfg.es_val_frac)
+    sf = scale_fold(values, f.X_tr, f.y_tr, f.X_val, f.y_val, es_frac=cfg.es_val_frac, window_norm=cfg.window_norm)
     model, info = train_mlp(
         arch, mask, sf.X_fit, sf.y_fit, sf.X_es, sf.y_es, sf.X_val, sf.y_val,
         max_epochs=cfg.max_epochs, batch_size=cfg.batch_size, patience=cfg.patience,
@@ -61,7 +61,7 @@ def _keras_two_phase(values, f, L, H, arch, mask, cfg, seed):
     )
     info["n_es"] = sf.n_es
     if cfg.refit_full:
-        sf = scale_fold(values, f.X_tr, f.y_tr, f.X_val, f.y_val, es_frac=None)
+        sf = scale_fold(values, f.X_tr, f.y_tr, f.X_val, f.y_val, es_frac=None, window_norm=cfg.window_norm)
         model, refit = train_mlp_fixed_epochs(
             arch, mask, sf.X_tr, sf.y_tr, info["best_epoch"], batch_size=cfg.batch_size,
             dropout_rate=cfg.dropout_rate, seed=seed, steps_per_execution=cfg.steps_per_execution,
@@ -77,7 +77,7 @@ def _baseline(values, f, H, cfg, seed):
     lo que rompería el orden temporal), entrenado con el train completo del fold."""
     from src.models.baseline import build_baseline
 
-    sf = scale_fold(values, f.X_tr, f.y_tr, f.X_val, f.y_val, es_frac=None)
+    sf = scale_fold(values, f.X_tr, f.y_tr, f.X_val, f.y_val, es_frac=None, window_norm=cfg.window_norm)
     m = build_baseline(cfg.baseline_hidden, cfg.baseline_max_iter, random_state=seed).fit(sf.X_tr, sf.y_tr)
     return sf, m.predict(sf.X_tr).reshape(-1, H), m.predict(sf.X_val).reshape(-1, H), {}
 
@@ -112,8 +112,8 @@ def evaluate_config(
             sf, p_tr, p_val, hist = _baseline(values, f, H, cfg, f.k)
         else:
             raise ValueError(f"model_kind desconocido: {model_kind}")
-        y_tr_usd, y_val_usd = sf.inverse_y(sf.y_tr), sf.inverse_y(sf.y_val)
-        p_tr_usd, p_val_usd = sf.inverse_y(p_tr), sf.inverse_y(p_val)
+        y_tr_usd, y_val_usd = sf.inverse_y(sf.y_tr, "tr"), sf.inverse_y(sf.y_val, "val")
+        p_tr_usd, p_val_usd = sf.inverse_y(p_tr, "tr"), sf.inverse_y(p_val, "val")
 
         st = per_step_metrics(y_val_usd, p_val_usd)
         st_tr = per_step_metrics(y_tr_usd, p_tr_usd)

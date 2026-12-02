@@ -1,0 +1,49 @@
+{
+  "lags": [
+    7,
+    14,
+    21,
+    28
+  ],
+  "horizons": [
+    7,
+    14,
+    21,
+    28
+  ],
+  "strategies": [
+    "forwardChaining",
+    "groupKFold",
+    "kFold"
+  ],
+  "main_strategy": "forwardChaining",
+  "holdout_frac": 0.1,
+  "n_steps_jump": 1,
+  "n_blocks": 5,
+  "fc_warmup_frac": 0.5,
+  "neuronas": [
+    32,
+    64,
+    128,
+    256
+  ],
+  "max_capas": 3,
+  "dropout_rate": 0.5,
+  "gap_ratio_max": 0.15,
+  "search_block": -1,
+  "n_jobs": 12,
+  "max_epochs": 300,
+  "batch_size": 32,
+  "patience": 15,
+  "tolerance": 1e-05,
+  "es_val_frac": 0.2,
+  "refit_full": false,
+  "window_norm": "returns",
+  "steps_per_execution": 1,
+  "seed": 42,
+  "baseline_hidden": [
+    64,
+    32
+  ],
+  "baseline_max_iter": 300
+}

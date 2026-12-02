@@ -1,0 +1,17 @@
+H,lag,criterio,arquitectura,dropout_mask,best_val_rmse,gap_ratio_criterio,selection_status,best_epoch
+7,14,assignment,"(256, 256, 256)","(False, False, True)",0.6846343874931335,0.1160729529083403,balanceado,2
+7,7,restored,"(64, 128, 128)","(False, False, True)",0.6785516142845154,0.45495479381599674,fallback_sin_balanceados,4
+7,7,best_val,"(64, 128, 128)","(False, False, True)",0.6785516142845154,0.4232791972247167,fallback_sin_balanceados,4
+7,7,original,"(64, 128, 128)","(False, False, True)",0.6785516142845154,0.4576502805564457,fallback_sin_balanceados,4
+14,14,assignment,"(256, 256, 256)","(False, False, False)",0.6800881028175354,0.08840923103755176,balanceado,1
+14,7,restored,"(128, 128, 32)","(False, True, False)",0.6774407029151917,0.467403286110267,fallback_sin_balanceados,6
+14,7,best_val,"(128, 128, 32)","(False, True, False)",0.6774407029151917,0.46129525059414095,fallback_sin_balanceados,6
+14,7,original,"(128, 128, 32)","(False, True, False)",0.6774407029151917,0.4708564617152163,fallback_sin_balanceados,6
+21,28,assignment,"(64, 256, 256)","(False, False, False)",0.67723149061203,0.06793363773238635,balanceado,1
+21,7,restored,"(64, 64, 256)","(False, False, False)",0.6692577600479126,0.4845946548587965,fallback_sin_balanceados,2
+21,7,best_val,"(64, 64, 256)","(False, False, False)",0.6692577600479126,0.4766476296195625,fallback_sin_balanceados,2
+21,7,original,"(64, 64, 256)","(False, False, False)",0.6692577600479126,0.4853922667150792,fallback_sin_balanceados,2
+28,28,assignment,"(256, 256, 256)","(False, False, False)",0.6715661287307739,0.07310670710330425,balanceado,1
+28,7,restored,"(256, 256)","(False, False)",0.6644703149795532,0.4914131756314918,fallback_sin_balanceados,2
+28,7,best_val,"(256, 256)","(False, False)",0.6644703149795532,0.4868513186535799,fallback_sin_balanceados,2
+28,7,original,"(256, 256)","(False, False)",0.6644703149795532,0.4914350931318246,fallback_sin_balanceados,2

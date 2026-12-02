@@ -46,6 +46,9 @@ class Config:
     patience: int = 20
     tolerance: float = 1e-5      # mejora mínima de la pérdida de monitoreo para resetear la paciencia
     es_val_frac: float = 0.2     # fracción final (cronológica) del train usada para monitorear
+    # "returns": cada ventana se expresa relativa a su último precio observado (x / x_t - 1, y / x_t - 1)
+    # antes del StandardScaler; al desescalar se multiplica por x_t. "none": niveles en USD.
+    window_norm: str = "returns"
     refit_full: bool = True      # tras el ES, reentrenar con TODO el train durante best_epoch épocas (CV y final)
     # 1 = seguro en todas las versiones. Con Keras 3.5 (TF 2.17), >1 deja los logs vacíos, no acelera
     # y cambia levemente el resultado; con Keras >= 3.10 acelera ~35 %.

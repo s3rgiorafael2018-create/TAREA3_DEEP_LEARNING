@@ -108,6 +108,8 @@ def _train_candidates(candidates, arrays: dict, L: int, H: int, cfg: Config, csv
         gap = abs(last_train - best_val)
         pred_hold = np.asarray(model(arrays["X_hold"].astype("float32"), training=False))
         yh, ph = sy.inverse_transform(arrays["y_hold"]), sy.inverse_transform(pred_hold)
+        if arrays.get("ref_hold") is not None:  # window_norm="returns": volver a USD con el último precio
+            yh, ph = (yh + 1.0) * arrays["ref_hold"], (ph + 1.0) * arrays["ref_hold"]
         row = {
             "lag": L, "H": H, "arquitectura": str(arch), "dropout_mask": str(mask), "n_capas": len(arch),
             "n_dropout": int(sum(mask)), "best_val_rmse": best_val,
@@ -198,6 +200,7 @@ def run_grid(
 
     arrays = {k: getattr(sf, k) for k in ("X_fit", "y_fit", "X_es", "y_es", "X_val", "y_val", "X_hold", "y_hold")}
     arrays["scaler_y"] = sf.scaler_y
+    arrays["ref_hold"] = sf.refs.get("hold") if sf.window_norm != "none" else None
     log_name = f"grid_lag{L}_h{H}"
     if n_jobs <= 1 or len(pending) <= 1:
         _train_candidates(pending, arrays, L, H, cfg, csv_path, curves_path, sig, log_name, verbose)

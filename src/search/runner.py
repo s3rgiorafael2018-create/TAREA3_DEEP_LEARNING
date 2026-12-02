@@ -29,7 +29,8 @@ def search_config(
     folds = get_folds(cfg.main_strategy, n_cv, L, H, cfg.n_steps_jump, cfg.n_blocks, cfg.fc_warmup_frac)
     fold = folds[cfg.search_block]
     Xh, yh = holdout_windows_idx(n_cv, len(values) - n_cv, L, H)
-    sf = scale_fold(values, fold.X_tr, fold.y_tr, fold.X_val, fold.y_val, Xh, yh, es_frac=cfg.es_val_frac)
+    sf = scale_fold(values, fold.X_tr, fold.y_tr, fold.X_val, fold.y_val, Xh, yh, es_frac=cfg.es_val_frac,
+                    window_norm=cfg.window_norm)
     return run_grid(sf, L, H, cfg=cfg, **grid_kwargs)
 
 

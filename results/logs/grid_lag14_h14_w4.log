@@ -1,0 +1,49 @@
+2026-11-30 22:28:17,202 - INFO - [w4] (128,) (False,) val=0.6829 gap_ratio=0.445 epochs=21 conv=True t=8.05s
+2026-11-30 22:28:23,261 - INFO - [w4] (32, 128) (False, False) val=0.6823 gap_ratio=0.454 epochs=18 conv=True t=6.05s
+2026-11-30 22:28:29,427 - INFO - [w4] (64, 64) (False, False) val=0.6818 gap_ratio=0.460 epochs=18 conv=True t=6.16s
+2026-11-30 22:28:35,507 - INFO - [w4] (128, 32) (False, False) val=0.6815 gap_ratio=0.461 epochs=17 conv=True t=6.07s
+2026-11-30 22:28:41,612 - INFO - [w4] (128, 256) (False, False) val=0.6801 gap_ratio=0.443 epochs=17 conv=True t=6.1s
+2026-11-30 22:28:48,232 - INFO - [w4] (256, 128) (False, False) val=0.6810 gap_ratio=0.457 epochs=16 conv=True t=6.61s
+2026-11-30 22:28:57,306 - INFO - [w4] (32, 32, 32) (False, False, True) val=0.6807 gap_ratio=0.463 epochs=25 conv=True t=9.07s
+2026-11-30 22:29:04,181 - INFO - [w4] (32, 32, 128) (False, False, False) val=0.6814 gap_ratio=0.460 epochs=17 conv=True t=6.86s
+2026-11-30 22:29:10,964 - INFO - [w4] (32, 32, 256) (False, False, True) val=0.6809 gap_ratio=0.465 epochs=17 conv=True t=6.77s
+2026-11-30 22:29:17,872 - INFO - [w4] (32, 64, 64) (False, False, False) val=0.6840 gap_ratio=0.451 epochs=18 conv=True t=6.9s
+2026-11-30 22:29:25,000 - INFO - [w4] (32, 64, 128) (False, False, True) val=0.6810 gap_ratio=0.461 epochs=18 conv=True t=7.12s
+2026-11-30 22:29:31,605 - INFO - [w4] (32, 128, 32) (False, False, False) val=0.6807 gap_ratio=0.467 epochs=16 conv=True t=6.6s
+2026-11-30 22:29:38,988 - INFO - [w4] (32, 128, 64) (False, False, True) val=0.6808 gap_ratio=0.464 epochs=18 conv=True t=7.37s
+2026-11-30 22:29:45,850 - INFO - [w4] (32, 128, 256) (False, False, False) val=0.6846 gap_ratio=0.443 epochs=17 conv=True t=6.85s
+2026-11-30 22:29:53,128 - INFO - [w4] (32, 256, 32) (False, False, True) val=0.6806 gap_ratio=0.468 epochs=17 conv=True t=7.27s
+2026-11-30 22:30:00,277 - INFO - [w4] (32, 256, 128) (False, False, False) val=0.6816 gap_ratio=0.460 epochs=16 conv=True t=7.14s
+2026-11-30 22:30:07,950 - INFO - [w4] (32, 256, 256) (False, False, True) val=0.6818 gap_ratio=0.460 epochs=16 conv=True t=7.66s
+2026-11-30 22:30:14,348 - INFO - [w4] (64, 32, 64) (False, False, False) val=0.6818 gap_ratio=0.461 epochs=17 conv=True t=6.38s
+2026-11-30 22:30:21,247 - INFO - [w4] (64, 32, 128) (False, False, True) val=0.6805 gap_ratio=0.466 epochs=17 conv=True t=6.89s
+2026-11-30 22:30:28,864 - INFO - [w4] (64, 64, 32) (False, False, False) val=0.6822 gap_ratio=0.459 epochs=17 conv=True t=7.61s
+2026-11-30 22:30:37,110 - INFO - [w4] (64, 64, 64) (False, False, True) val=0.6808 gap_ratio=0.463 epochs=18 conv=True t=8.24s
+2026-11-30 22:30:45,366 - INFO - [w4] (64, 64, 256) (False, False, False) val=0.6795 gap_ratio=0.456 epochs=17 conv=True t=8.25s
+2026-11-30 22:30:53,657 - INFO - [w4] (64, 128, 32) (False, False, True) val=0.6795 gap_ratio=0.468 epochs=18 conv=True t=8.28s
+2026-11-30 22:31:02,037 - INFO - [w4] (64, 128, 128) (False, False, False) val=0.6807 gap_ratio=0.461 epochs=16 conv=True t=8.37s
+2026-11-30 22:31:10,322 - INFO - [w4] (64, 128, 256) (False, False, True) val=0.6795 gap_ratio=0.465 epochs=16 conv=True t=8.28s
+2026-11-30 22:31:18,091 - INFO - [w4] (64, 256, 64) (False, False, False) val=0.6808 gap_ratio=0.463 epochs=16 conv=True t=7.76s
+2026-11-30 22:31:26,163 - INFO - [w4] (64, 256, 128) (False, False, True) val=0.6804 gap_ratio=0.458 epochs=18 conv=True t=8.06s
+2026-11-30 22:31:33,205 - INFO - [w4] (128, 32, 32) (False, False, False) val=0.6816 gap_ratio=0.460 epochs=17 conv=True t=7.03s
+2026-11-30 22:31:41,136 - INFO - [w4] (128, 32, 64) (False, False, True) val=0.6800 gap_ratio=0.465 epochs=18 conv=True t=7.91s
+2026-11-30 22:31:50,282 - INFO - [w4] (128, 32, 256) (False, False, False) val=0.6799 gap_ratio=0.465 epochs=16 conv=True t=9.13s
+2026-11-30 22:32:01,437 - INFO - [w4] (128, 64, 32) (False, False, True) val=0.6803 gap_ratio=0.457 epochs=21 conv=True t=11.15s
+2026-11-30 22:32:10,241 - INFO - [w4] (128, 64, 128) (False, False, False) val=0.6822 gap_ratio=0.459 epochs=16 conv=True t=8.79s
+2026-11-30 22:32:19,366 - INFO - [w4] (128, 64, 256) (False, False, True) val=0.6804 gap_ratio=0.466 epochs=16 conv=True t=9.11s
+2026-11-30 22:32:28,146 - INFO - [w4] (128, 128, 64) (False, False, False) val=0.6811 gap_ratio=0.461 epochs=16 conv=True t=8.77s
+2026-11-30 22:32:38,956 - INFO - [w4] (128, 128, 128) (False, False, True) val=0.6801 gap_ratio=0.466 epochs=16 conv=True t=10.79s
+2026-11-30 22:32:47,127 - INFO - [w4] (128, 256, 32) (False, False, False) val=0.6800 gap_ratio=0.466 epochs=16 conv=True t=8.16s
+2026-11-30 22:32:58,367 - INFO - [w4] (128, 256, 64) (False, False, True) val=0.6799 gap_ratio=0.469 epochs=16 conv=True t=11.23s
+2026-11-30 22:33:08,047 - INFO - [w4] (128, 256, 256) (False, False, False) val=0.6822 gap_ratio=0.453 epochs=16 conv=True t=9.67s
+2026-11-30 22:33:16,118 - INFO - [w4] (256, 32, 32) (False, False, True) val=0.6809 gap_ratio=0.467 epochs=16 conv=True t=8.06s
+2026-11-30 22:33:23,806 - INFO - [w4] (256, 32, 128) (False, False, False) val=0.6807 gap_ratio=0.464 epochs=16 conv=True t=7.68s
+2026-11-30 22:33:31,857 - INFO - [w4] (256, 32, 256) (False, False, True) val=0.6799 gap_ratio=0.467 epochs=17 conv=True t=8.04s
+2026-11-30 22:33:39,543 - INFO - [w4] (256, 64, 64) (False, False, False) val=0.6812 gap_ratio=0.462 epochs=16 conv=True t=7.68s
+2026-11-30 22:33:47,527 - INFO - [w4] (256, 64, 128) (False, False, True) val=0.6798 gap_ratio=0.467 epochs=16 conv=True t=7.97s
+2026-11-30 22:33:55,602 - INFO - [w4] (256, 128, 32) (False, False, False) val=0.6807 gap_ratio=0.464 epochs=16 conv=True t=8.07s
+2026-11-30 22:34:04,006 - INFO - [w4] (256, 128, 64) (False, False, True) val=0.6805 gap_ratio=0.467 epochs=16 conv=True t=8.39s
+2026-11-30 22:34:12,993 - INFO - [w4] (256, 128, 256) (False, False, False) val=0.6802 gap_ratio=0.460 epochs=16 conv=True t=8.98s
+2026-11-30 22:34:22,711 - INFO - [w4] (256, 256, 32) (False, False, True) val=0.6803 gap_ratio=0.465 epochs=18 conv=True t=9.7s
+2026-11-30 22:34:31,373 - INFO - [w4] (256, 256, 128) (False, False, False) val=0.6799 gap_ratio=0.461 epochs=16 conv=True t=8.65s
+2026-11-30 22:34:39,902 - INFO - [w4] (256, 256, 256) (False, False, True) val=0.6799 gap_ratio=0.463 epochs=16 conv=True t=8.52s

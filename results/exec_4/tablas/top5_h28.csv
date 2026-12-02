@@ -1,0 +1,4 @@
+Lookback,Capas,Capa 1,Capa 2,Capa 3,Dropout 1,Dropout 2,Dropout 3,best_val_rmse,gap_ratio,Mejor época,Arquitectura,Dropout,holdout_rmse
+28,3,256,256,256,No,No,No,0.6715661287307739,0.07310670710330425,1,"(256, 256, 256)","(False, False, False)",0.521612843559347
+28,3,128,256,256,No,No,No,0.6718697547912598,0.10837382266877595,1,"(128, 256, 256)","(False, False, False)",0.5221892387129254
+28,3,64,256,256,No,No,No,0.6720306277275085,0.1432378020263414,1,"(64, 256, 256)","(False, False, False)",0.5215422956964099

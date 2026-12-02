@@ -42,6 +42,7 @@ Trend & Seasonality
     plot_series_and_annual_boxplot
     plot_ts_boxplots_by_calendar
     plot_rolling_smoothing_panels
+    plot_rolling_volatility
     plot_wavelet_decomposition
 
 Association
@@ -62,7 +63,7 @@ numpy, pandas, matplotlib, scipy, statsmodels, PyWavelets (pywt), IPython
 # ---------------------------------------------------------------------------
 # Metadata
 # ---------------------------------------------------------------------------
-__version__ = "1.4.1"
+__version__ = "1.5.0"
 
 __author__ = (
     "Juan Camilo Mendoza Arango <cjarango@uninorte.edu.co>, "
@@ -143,6 +144,7 @@ __all__ = [
     "plot_ccf_panels",
     "plot_distribution_fit",
     "plot_rolling_smoothing_panels",
+    "plot_rolling_volatility",
     "plot_series_and_annual_boxplot",
     "plot_train_test_split",
     "plot_ts_boxplots_by_calendar",
@@ -482,8 +484,8 @@ def univariate_ts_diagnostics(
             col_stat: jb_stat,
             col_p: jb_p,
         })
-        
-        lf_stat, lf_p = lilliefors(series, dist='norm', pvalmethod='table')
+
+        lf_stat, lf_p = lilliefors(series, dist="norm", pvalmethod="table")
         rows.append({
             col_test: "Lilliefors",
             col_stat: lf_stat,
@@ -583,65 +585,7 @@ def plot_distribution_fit(
     fmt="svg",
     dpi=100,
 ):
-    """Plot histogram with fitted density and Q-Q plot for one distribution.
-
-    Fits either a Normal or a t-Student distribution to the series
-    (controlled by ``dist``). The left panel shows the histogram with
-    the fitted density overlaid; the right panel shows the Q-Q plot
-    (theoretical quantiles on the x-axis, sample quantiles on the
-    y-axis) with a y=x reference line. The fitted parameters are
-    displayed in the legend of the left panel.
-
-    Args:
-        series (pandas.Series): Input series. NaNs are dropped before
-            fitting and plotting.
-        dist ({"normal", "t", "none"}): Distribution to fit and display.
-            Defaults to ``"t"``. If ``"none"``, the empirical histogram 
-            is plotted without a fitted density line, but the Q-Q plot 
-            is still generated against a standard Normal distribution.
-        params (dict, optional): Dictionary with the distribution parameters.
-            If ``None``, they are estimated via Maximum Likelihood.
-        param_labels (dict, optional): Custom labels for the distribution
-            parameters. Keys must be 'mu', 'sigma', and 'nu'. Defaults
-            to ``{"mu": "μ", "sigma": "σ", "nu": "ν"}``.
-        titles (tuple or list of str, optional): Panel titles
-            ``(hist_title, qq_title)``. If ``None``, titles are
-            auto-generated based on ``dist``.
-        xlab (str): X-axis label for the histogram panel. Defaults to
-            ``"Value"``.
-        ylab_left (str): Y-axis label for the histogram panel.
-            Defaults to ``"Density"``.
-        xlab_right (str): X-axis label for the Q-Q panel (theoretical
-            quantiles). Defaults to ``"Theoretical Quantiles"``.
-        ylab_right (str): Y-axis label for the Q-Q panel (sample
-            quantiles). Defaults to ``"Sample Quantiles"``.
-        legend_loc (str): Location of the legend in the left panel. Defaults to "upper right".
-        ylim_left (tuple of float, optional): Y-axis limits for the left panel. Defaults to None.
-        y_step_left (float, optional): Step for Y-axis ticks in the left panel. Defaults to None.
-        pads (tuple of float): Padding values ``(pad_x, pad_y, pad_title)``. Defaults to ``(9, 9, 12)``.
-        label_size (float): Font size for the axis labels. Defaults to 12.
-        title_size (float): Font size for the panel titles. Defaults to 12.
-        tick_size (float): Font size for the tick labels and legend. Defaults to 11.
-        bins (int): Number of histogram bins. Defaults to 80.
-        line_width (float): Width of the fitted density line. Defaults to 1.5.
-        marker_size (float): Size of the Q-Q scatter markers. Defaults to 10.
-        marker_alpha (float): Alpha of the Q-Q scatter markers. Defaults to 0.6.
-        ref_line_color (str): Color of the y=x reference line in the Q-Q plot. Defaults to ``"black"``.
-        ref_line_linestyle (str): Line style of the reference line. Defaults to ``"--"``.
-        ref_line_width (float): Width of the reference line. Defaults to 1.0.
-        right_yaxis (bool): If ``True``, the Q-Q plot's y-axis is moved to the right. Defaults to ``True``.
-        figsize (tuple of float): Figure size in inches. Defaults to ``(10, 4.5)``.
-        render (bool): If ``True``, the figure is passed to ``render_figure``. Defaults to ``True``.
-        fmt ({"svg", "png"}): Output format forwarded to ``render_figure``. Defaults to ``"svg"``.
-        dpi (int): Resolution forwarded to ``render_figure``. Defaults to ``100``.
-
-    Returns:
-        tuple: ``(fig, (ax1, ax2))`` with the matplotlib figure and the two axes.
-
-    Raises:
-        TypeError: If ``series`` has no ``dropna`` method.
-        ValueError: If ``series`` is empty after dropping NaNs, or if ``dist`` is not one of ``{"normal", "t", "none"}``.
-    """
+    """Plot histogram with fitted density and Q-Q plot for one distribution."""
     if not hasattr(series, "dropna"):
         raise TypeError(
             "'series' must be a pandas Series or similar object with a "
@@ -666,7 +610,7 @@ def plot_distribution_fit(
     n = len(series)
     x_min, x_max = float(series.min()), float(series.max())
     p = (np.arange(1, n + 1) - 0.5) / n
-    
+
     pdf = None
     legend_label = None
 
@@ -674,7 +618,7 @@ def plot_distribution_fit(
         theoretical_q = stats.norm.ppf(p)
         if titles is None:
             titles = ("Histograma de Residuos", "Q-Q Plot (Normal Estándar)")
-            
+
     elif dist == "normal":
         x = np.linspace(x_min, x_max, 1000)
         if params is not None:
@@ -682,14 +626,17 @@ def plot_distribution_fit(
             sigma = params["sigma"]
         else:
             mu, sigma = stats.norm.fit(series)
-            
+
         pdf = stats.norm.pdf(x, mu, sigma)
         theoretical_q = stats.norm.ppf(p, mu, sigma)
-        legend_label = f"Normal ({param_labels.get('mu', 'μ')} = {mu:.4f}, {param_labels.get('sigma', 'σ')} = {sigma:.4f})"
+        legend_label = (
+            f"Normal ({param_labels.get('mu', 'μ')} = {mu:.4f}, "
+            f"{param_labels.get('sigma', 'σ')} = {sigma:.4f})"
+        )
         if titles is None:
             titles = ("Histograma y Densidad Normal", "Q-Q Plot (Normal)")
-            
-    else: # dist == "t"
+
+    else:  # dist == "t"
         x = np.linspace(x_min, x_max, 1000)
         if params is not None:
             nu = params["nu"]
@@ -697,13 +644,13 @@ def plot_distribution_fit(
             scale = params["scale"]
         else:
             nu, loc, scale = stats.t.fit(series)
-            
+
         pdf = stats.t.pdf(x, nu, loc, scale)
         theoretical_q = stats.t.ppf(p, nu, loc, scale)
 
-        nu_lbl = param_labels.get('nu', 'ν')
+        nu_lbl = param_labels.get("nu", "ν")
         legend_label = f"t-Student ({nu_lbl} = {nu:.4f})"
-        
+
         if titles is None:
             titles = ("Histograma y Densidad t-Student", "Q-Q Plot (t-Student)")
 
@@ -719,7 +666,7 @@ def plot_distribution_fit(
 
     ax1.hist(
         series, bins=bins, density=True, color="white", edgecolor="black",
-        linewidth=0.5, alpha=0.7, label="Datos"
+        linewidth=0.5, alpha=0.7, label="Datos",
     )
     if pdf is not None:
         ax1.plot(x, pdf, color="black", linewidth=line_width, label=legend_label)
@@ -728,12 +675,12 @@ def plot_distribution_fit(
     ax1.set_title(titles[0], fontsize=title_size, pad=pad_title)
     ax1.set_xlabel(xlab, fontsize=label_size, labelpad=pad_x)
     ax1.set_ylabel(ylab_left, fontsize=label_size, labelpad=pad_y)
-    
+
     if ylim_left is not None:
         ax1.set_ylim(ylim_left)
     if y_step_left is not None:
         ax1.yaxis.set_major_locator(plt.MultipleLocator(y_step_left))
-        
+
     ax2.scatter(
         theoretical_q, sample_q,
         color="black", s=marker_size, alpha=marker_alpha,
@@ -762,11 +709,12 @@ def plot_distribution_fit(
 
     return fig, (ax1, ax2)
 
+
 def distribution_fit_table(
     series,
     column_titles=(
-        "Distribución", "Log-Likelihood", 
-        "AIC", "BIC", "Estadístico LRT", "p-valor LRT"
+        "Distribución", "Log-Likelihood",
+        "AIC", "BIC", "Estadístico LRT", "p-valor LRT",
     ),
     params=None,
     param_labels=None,
@@ -774,32 +722,7 @@ def distribution_fit_table(
     param_decimals=4,
     render=True,
 ):
-    """Compare Normal vs t-Student fit using MLE, AIC, BIC, and LRT.
-
-    Fits both distributions, calculates the information criteria, and
-    performs the Likelihood Ratio Test (LRT). The Normal occupies
-    the first row and the t-Student the second.
-
-    Args:
-        series (pandas.Series): Input series. NaNs are dropped before fitting.
-        column_titles (tuple or list of str): Column names in the
-            order ``(distribution, log_likelihood, aic, bic, lrt_stat, lrt_pvalue)``. 
-            Must contain exactly six strings.
-        params (dict, optional): Dictionary with the fitted parameters.
-        param_labels (dict, optional): Custom labels for the parameters.
-        decimals (int): Number of decimals for the log-likelihood, AIC, BIC and LRT columns.
-        param_decimals (int): Number of decimals for the fitted parameters (unused in table).
-        render (bool): If ``True``, renders as centered HTML.
-
-    Returns:
-        pandas.DataFrame: The plain (unstyled) results table.
-
-    Raises:
-        TypeError: If ``series`` has no ``dropna`` method, or if ``column_titles`` 
-            is not a tuple/list of six strings.
-        ValueError: If ``series`` is empty, or if ``column_titles`` does not 
-            contain exactly six elements.
-    """
+    """Compare Normal vs t-Student fit using MLE, AIC, BIC, and LRT."""
     if not hasattr(series, "dropna"):
         raise TypeError(
             "'series' must be a pandas Series or similar object with a "
@@ -858,7 +781,9 @@ def distribution_fit_table(
         column_titles[2]: lambda x: _smart_format(x, f"{{:,.{decimals}f}}"),
         column_titles[3]: lambda x: _smart_format(x, f"{{:,.{decimals}f}}"),
         column_titles[4]: lambda x: _smart_format(x, f"{{:,.{decimals}f}}"),
-        column_titles[5]: lambda x: _format_apa_pvalue(x) if isinstance(x, (int, float)) else x,
+        column_titles[5]: (
+            lambda x: _format_apa_pvalue(x) if isinstance(x, (int, float)) else x
+        ),
     }
 
     styled_fit = (
@@ -872,6 +797,7 @@ def distribution_fit_table(
         _render_styled(styled_fit)
 
     return df_fit
+
 
 def plot_series_and_annual_boxplot(
     series,
@@ -1703,6 +1629,197 @@ def plot_rolling_smoothing_panels(
         render_figure(fig, fmt=fmt, dpi=dpi)
 
     return fig, axes_flat
+
+
+def plot_rolling_volatility(
+    log_returns,
+    squared_returns=None,
+    window=30,
+    annualization_factor=365,
+    center=False,
+    titles=None,
+    xlab="Fecha",
+    ylab=("Volatilidad anualizada", r"Media móvil de $r^2$"),
+    pads=(9, 9, 12),
+    label_size=12,
+    title_size=12,
+    tick_size=11,
+    line_color="black",
+    line_width=1.0,
+    title_loc="center",
+    year_locator_interval=2,
+    year_formatter="%Y",
+    ylim=None,
+    y_step=None,
+    y_format=None,
+    yticks=None,
+    figsize=None,
+    hspace=0.35,
+    render=True,
+    fmt="svg",
+    dpi=100,
+):
+    """Plot annualized rolling volatility of log-returns (and optional rolling mean of r^2)."""
+    if not hasattr(log_returns, "dropna"):
+        raise TypeError(
+            "'log_returns' must be a pandas Series with a 'dropna' method."
+        )
+
+    if not isinstance(log_returns.index, pd.DatetimeIndex):
+        raise TypeError("'log_returns' must have a pandas DatetimeIndex.")
+
+    log_returns = log_returns.dropna()
+    if len(log_returns) == 0:
+        raise ValueError("'log_returns' is empty after dropping NaNs.")
+
+    if not isinstance(window, int) or isinstance(window, bool) or window <= 1:
+        raise ValueError("'window' must be an integer > 1.")
+
+    if window > len(log_returns):
+        raise ValueError(
+            f"'window' ({window}) cannot exceed len(log_returns) ({len(log_returns)})."
+        )
+
+    if not _is_number(annualization_factor) or annualization_factor <= 0:
+        raise ValueError("'annualization_factor' must be a positive number.")
+
+    has_sq = squared_returns is not None
+    if has_sq:
+        if not hasattr(squared_returns, "dropna"):
+            raise TypeError(
+                "'squared_returns' must be None or a pandas Series."
+            )
+        if not isinstance(squared_returns.index, pd.DatetimeIndex):
+            raise TypeError("'squared_returns' must have a pandas DatetimeIndex.")
+        squared_returns = squared_returns.dropna()
+        if len(squared_returns) == 0:
+            raise ValueError("'squared_returns' is empty after dropping NaNs.")
+
+    n_panels = 2 if has_sq else 1
+
+    if titles is None:
+        if has_sq:
+            titles = (
+                f"Volatilidad rolling anualizada ({window} días)",
+                f"Media móvil de retornos al cuadrado ({window} días)",
+            )
+        else:
+            titles = (f"Volatilidad rolling anualizada ({window} días)",)
+    elif isinstance(titles, str):
+        titles = (titles,)
+    elif isinstance(titles, (tuple, list)):
+        titles = tuple(titles)
+    else:
+        raise TypeError("'titles' must be None, a string, or a tuple/list of strings.")
+
+    if len(titles) != n_panels or not all(isinstance(t, str) for t in titles):
+        raise ValueError(
+            f"'titles' must contain {n_panels} string(s), got {len(titles)}."
+        )
+
+    if isinstance(ylab, str):
+        ylab_list = [ylab] * n_panels
+    elif isinstance(ylab, (tuple, list)) and len(ylab) >= n_panels:
+        ylab_list = list(ylab[:n_panels])
+    else:
+        raise ValueError(
+            f"'ylab' must be a string or a tuple/list of at least {n_panels} string(s)."
+        )
+
+    _validate_pads(pads)
+    _validate_year_locator_interval(year_locator_interval)
+
+    if figsize is None:
+        figsize = (8, 5.5) if has_sq else (8, 3.5)
+    else:
+        _validate_figsize(figsize)
+
+    if not isinstance(render, bool):
+        raise TypeError("'render' must be a boolean.")
+
+    ylim_list = _broadcast_param(ylim, n_panels, _is_two_numbers, "ylim")
+    y_step_list = _broadcast_param(y_step, n_panels, _is_number, "y_step")
+
+    if y_format is None:
+        y_format_list = [None] * n_panels
+    elif isinstance(y_format, str):
+        y_format_list = [y_format] * n_panels
+    elif isinstance(y_format, (tuple, list)) and len(y_format) == n_panels:
+        y_format_list = list(y_format)
+    else:
+        raise ValueError(
+            f"'y_format' must be a single string or a list of {n_panels} strings."
+        )
+
+    if yticks is None:
+        yticks_list = [None] * n_panels
+    elif isinstance(yticks, (tuple, list)):
+        if len(yticks) == n_panels and all(
+            v is None or isinstance(v, (tuple, list, np.ndarray))
+            for v in yticks
+        ):
+            yticks_list = list(yticks)
+        else:
+            yticks_list = [yticks] * n_panels
+    else:
+        raise TypeError(
+            "'yticks' must be None, a flat sequence, or a list of sequences."
+        )
+
+    roll_vol = (
+        log_returns.rolling(window=window, center=center).std()
+        * np.sqrt(annualization_factor)
+    )
+    series_list = [roll_vol]
+
+    if has_sq:
+        roll_r2 = squared_returns.rolling(window=window, center=center).mean()
+        series_list.append(roll_r2)
+
+    fig, axes = plt.subplots(
+        n_panels, 1, figsize=figsize, sharex=True, squeeze=False
+    )
+    axes_flat = axes.flatten()
+    pad_x, pad_y, pad_title = pads
+
+    for idx, ax in enumerate(axes_flat):
+        _style_axes(ax, tick_size)
+        ax.plot(
+            series_list[idx].index,
+            series_list[idx].values,
+            color=line_color,
+            linewidth=line_width,
+        )
+        ax.set_title(
+            titles[idx],
+            fontsize=title_size,
+            pad=pad_title,
+            loc=title_loc,
+        )
+        ax.set_ylabel(ylab_list[idx], fontsize=label_size, labelpad=pad_y)
+        _apply_yaxis_settings(
+            ax,
+            ylim=ylim_list[idx],
+            y_step=y_step_list[idx],
+            y_format=y_format_list[idx],
+            yticks=yticks_list[idx],
+        )
+        _apply_year_axis(ax, year_locator_interval, year_formatter)
+
+        if idx == n_panels - 1:
+            ax.set_xlabel(xlab, fontsize=label_size, labelpad=pad_x)
+        else:
+            ax.set_xlabel("")
+            ax.tick_params(axis="x", labelbottom=False)
+
+    plt.tight_layout()
+    if n_panels > 1:
+        fig.subplots_adjust(hspace=hspace)
+
+    if render:
+        render_figure(fig, fmt=fmt, dpi=dpi)
+
+    return fig, (axes_flat[0] if n_panels == 1 else axes_flat)
 
 
 def correlation_windows_table(
